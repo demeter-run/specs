@@ -215,6 +215,7 @@ The caller is the user of the request&#39;s token; there is no user field.
 | ----- | ---- | ----- | ----------- |
 | options | [string](#string) |  |  |
 | crd | [string](#string) |  |  |
+| plan | [string](#string) |  | JSON of the per-tier plan map, keyed by throughput tier: each entry holds the tier&#39;s dns and its cost (minimum and delta, or null). Like options and crd, it is a JSON string. |
 
 
 

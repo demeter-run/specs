@@ -5,6 +5,10 @@ package demeter.ops.v1alpha;
 message Metadata {
   string options = 1;
   string crd = 2; 
+  // JSON of the per-tier plan map, keyed by throughput tier: each entry holds
+  // the tier's dns and its cost (minimum and delta, or null). Like options and
+  // crd, it is a JSON string.
+  string plan = 3;
 }
 
 message FetchMetadataRequest {}
