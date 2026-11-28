@@ -6418,12 +6418,18 @@ impl serde::Serialize for Metadata {
         if !self.crd.is_empty() {
             len += 1;
         }
+        if !self.plan.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("demeter.ops.v1alpha.Metadata", len)?;
         if !self.options.is_empty() {
             struct_ser.serialize_field("options", &self.options)?;
         }
         if !self.crd.is_empty() {
             struct_ser.serialize_field("crd", &self.crd)?;
+        }
+        if !self.plan.is_empty() {
+            struct_ser.serialize_field("plan", &self.plan)?;
         }
         struct_ser.end()
     }
@@ -6437,12 +6443,14 @@ impl<'de> serde::Deserialize<'de> for Metadata {
         const FIELDS: &[&str] = &[
             "options",
             "crd",
+            "plan",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Options,
             Crd,
+            Plan,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -6466,6 +6474,7 @@ impl<'de> serde::Deserialize<'de> for Metadata {
                         match value {
                             "options" => Ok(GeneratedField::Options),
                             "crd" => Ok(GeneratedField::Crd),
+                            "plan" => Ok(GeneratedField::Plan),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -6487,6 +6496,7 @@ impl<'de> serde::Deserialize<'de> for Metadata {
             {
                 let mut options__ = None;
                 let mut crd__ = None;
+                let mut plan__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Options => {
@@ -6501,11 +6511,18 @@ impl<'de> serde::Deserialize<'de> for Metadata {
                             }
                             crd__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::Plan => {
+                            if plan__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("plan"));
+                            }
+                            plan__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Metadata {
                     options: options__.unwrap_or_default(),
                     crd: crd__.unwrap_or_default(),
+                    plan: plan__.unwrap_or_default(),
                 })
             }
         }
