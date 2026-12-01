@@ -9,6 +9,31 @@ message ResendVerificationEmailResponse {
   bool already_verified = 1;
 }
 
+// One acceptance of the terms of service by the caller.
+message TermsAcceptance {
+  // The accepted terms version, e.g. "2026-12-04".
+  string terms_version = 1;
+  // When it was accepted: RFC 3339, UTC, as Project.created_at.
+  string accepted_at = 2;
+}
+
+// The caller is the user of the request's token; there is no user field.
+message AcceptTermsRequest {
+  string terms_version = 1;
+}
+message AcceptTermsResponse {
+  TermsAcceptance acceptance = 1;
+}
+
+// The caller is the user of the request's token; there is no user field.
+message GetTermsStatusRequest {}
+message GetTermsStatusResponse {
+  // The caller's most recent acceptance; absent if they have accepted none.
+  optional TermsAcceptance latest = 1;
+  // The user's Auth0 sign-up time, RFC 3339; empty if unknown.
+  string signed_up_at = 2;
+}
+
 service AccountService {
   // Asks for a new verification email for the signed-in user.
   // Refusals (the status message is the bare code):
@@ -16,4 +41,19 @@ service AccountService {
   // RESOURCE_EXHAUSTED `verification_email_rate` within the resend cooldown,
   // with `retry-after-seconds` status metadata.
   rpc ResendVerificationEmail(ResendVerificationEmailRequest) returns (ResendVerificationEmailResponse);
+
+  // Records that the signed-in user accepts a terms version. Accepting a
+  // version already accepted returns the first acceptance unchanged.
+  // Refusals (the status message is the bare code):
+  // INVALID_ARGUMENT `invalid terms version` when the version is malformed,
+  // by the same rule as CreateProjectRequest.terms_version;
+  // PERMISSION_DENIED `user_blocked` when the user is blocked;
+  // PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+  rpc AcceptTerms(AcceptTermsRequest) returns (AcceptTermsResponse);
+
+  // Returns the signed-in user's latest terms acceptance and sign-up time.
+  // Refusals (the status message is the bare code):
+  // PERMISSION_DENIED `user_blocked` when the user is blocked;
+  // PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+  rpc GetTermsStatus(GetTermsStatusRequest) returns (GetTermsStatusResponse);
 }

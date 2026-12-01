@@ -4,8 +4,13 @@
 ## Table of Contents
 
 - [proto/demeter/ops/v1alpha/account.proto](#proto_demeter_ops_v1alpha_account-proto)
+    - [AcceptTermsRequest](#demeter-ops-v1alpha-AcceptTermsRequest)
+    - [AcceptTermsResponse](#demeter-ops-v1alpha-AcceptTermsResponse)
+    - [GetTermsStatusRequest](#demeter-ops-v1alpha-GetTermsStatusRequest)
+    - [GetTermsStatusResponse](#demeter-ops-v1alpha-GetTermsStatusResponse)
     - [ResendVerificationEmailRequest](#demeter-ops-v1alpha-ResendVerificationEmailRequest)
     - [ResendVerificationEmailResponse](#demeter-ops-v1alpha-ResendVerificationEmailResponse)
+    - [TermsAcceptance](#demeter-ops-v1alpha-TermsAcceptance)
   
     - [AccountService](#demeter-ops-v1alpha-AccountService)
   
@@ -129,6 +134,62 @@
 
 
 
+<a name="demeter-ops-v1alpha-AcceptTermsRequest"></a>
+
+### AcceptTermsRequest
+The caller is the user of the request&#39;s token; there is no user field.
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| terms_version | [string](#string) |  |  |
+
+
+
+
+
+
+<a name="demeter-ops-v1alpha-AcceptTermsResponse"></a>
+
+### AcceptTermsResponse
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| acceptance | [TermsAcceptance](#demeter-ops-v1alpha-TermsAcceptance) |  |  |
+
+
+
+
+
+
+<a name="demeter-ops-v1alpha-GetTermsStatusRequest"></a>
+
+### GetTermsStatusRequest
+The caller is the user of the request&#39;s token; there is no user field.
+
+
+
+
+
+
+<a name="demeter-ops-v1alpha-GetTermsStatusResponse"></a>
+
+### GetTermsStatusResponse
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| latest | [TermsAcceptance](#demeter-ops-v1alpha-TermsAcceptance) | optional | The caller&#39;s most recent acceptance; absent if they have accepted none. |
+| signed_up_at | [string](#string) |  | The user&#39;s Auth0 sign-up time, RFC 3339; empty if unknown. |
+
+
+
+
+
+
 <a name="demeter-ops-v1alpha-ResendVerificationEmailRequest"></a>
 
 ### ResendVerificationEmailRequest
@@ -153,6 +214,22 @@ The caller is the user of the request&#39;s token; there is no user field.
 
 
 
+
+<a name="demeter-ops-v1alpha-TermsAcceptance"></a>
+
+### TermsAcceptance
+One acceptance of the terms of service by the caller.
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| terms_version | [string](#string) |  | The accepted terms version, e.g. &#34;2026-12-04&#34;. |
+| accepted_at | [string](#string) |  | When it was accepted: RFC 3339, UTC, as Project.created_at. |
+
+
+
+
+
  
 
  
@@ -168,6 +245,8 @@ The caller is the user of the request&#39;s token; there is no user field.
 | Method Name | Request Type | Response Type | Description |
 | ----------- | ------------ | ------------- | ------------|
 | ResendVerificationEmail | [ResendVerificationEmailRequest](#demeter-ops-v1alpha-ResendVerificationEmailRequest) | [ResendVerificationEmailResponse](#demeter-ops-v1alpha-ResendVerificationEmailResponse) | Asks for a new verification email for the signed-in user. Refusals (the status message is the bare code): PERMISSION_DENIED `user_blocked` when the user is blocked; RESOURCE_EXHAUSTED `verification_email_rate` within the resend cooldown, with `retry-after-seconds` status metadata. |
+| AcceptTerms | [AcceptTermsRequest](#demeter-ops-v1alpha-AcceptTermsRequest) | [AcceptTermsResponse](#demeter-ops-v1alpha-AcceptTermsResponse) | Records that the signed-in user accepts a terms version. Accepting a version already accepted returns the first acceptance unchanged. Refusals (the status message is the bare code): INVALID_ARGUMENT `invalid terms version` when the version is malformed, by the same rule as CreateProjectRequest.terms_version; PERMISSION_DENIED `user_blocked` when the user is blocked; PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail. |
+| GetTermsStatus | [GetTermsStatusRequest](#demeter-ops-v1alpha-GetTermsStatusRequest) | [GetTermsStatusResponse](#demeter-ops-v1alpha-GetTermsStatusResponse) | Returns the signed-in user&#39;s latest terms acceptance and sign-up time. Refusals (the status message is the bare code): PERMISSION_DENIED `user_blocked` when the user is blocked; PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail. |
 
  
 

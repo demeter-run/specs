@@ -121,6 +121,76 @@ pub mod account_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /** Records that the signed-in user accepts a terms version. Accepting a
+ version already accepted returns the first acceptance unchanged.
+ Refusals (the status message is the bare code):
+ INVALID_ARGUMENT `invalid terms version` when the version is malformed,
+ by the same rule as CreateProjectRequest.terms_version;
+ PERMISSION_DENIED `user_blocked` when the user is blocked;
+ PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+*/
+        pub async fn accept_terms(
+            &mut self,
+            request: impl tonic::IntoRequest<super::AcceptTermsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AcceptTermsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::new(
+                        tonic::Code::Unknown,
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/demeter.ops.v1alpha.AccountService/AcceptTerms",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("demeter.ops.v1alpha.AccountService", "AcceptTerms"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        /** Returns the signed-in user's latest terms acceptance and sign-up time.
+ Refusals (the status message is the bare code):
+ PERMISSION_DENIED `user_blocked` when the user is blocked;
+ PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+*/
+        pub async fn get_terms_status(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetTermsStatusRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetTermsStatusResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::new(
+                        tonic::Code::Unknown,
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/demeter.ops.v1alpha.AccountService/GetTermsStatus",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "demeter.ops.v1alpha.AccountService",
+                        "GetTermsStatus",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated server implementations.
@@ -141,6 +211,33 @@ pub mod account_service_server {
             request: tonic::Request<super::ResendVerificationEmailRequest>,
         ) -> std::result::Result<
             tonic::Response<super::ResendVerificationEmailResponse>,
+            tonic::Status,
+        >;
+        /** Records that the signed-in user accepts a terms version. Accepting a
+ version already accepted returns the first acceptance unchanged.
+ Refusals (the status message is the bare code):
+ INVALID_ARGUMENT `invalid terms version` when the version is malformed,
+ by the same rule as CreateProjectRequest.terms_version;
+ PERMISSION_DENIED `user_blocked` when the user is blocked;
+ PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+*/
+        async fn accept_terms(
+            &self,
+            request: tonic::Request<super::AcceptTermsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::AcceptTermsResponse>,
+            tonic::Status,
+        >;
+        /** Returns the signed-in user's latest terms acceptance and sign-up time.
+ Refusals (the status message is the bare code):
+ PERMISSION_DENIED `user_blocked` when the user is blocked;
+ PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+*/
+        async fn get_terms_status(
+            &self,
+            request: tonic::Request<super::GetTermsStatusRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::GetTermsStatusResponse>,
             tonic::Status,
         >;
     }
@@ -261,6 +358,99 @@ pub mod account_service_server {
                     let fut = async move {
                         let inner = inner.0;
                         let method = ResendVerificationEmailSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/demeter.ops.v1alpha.AccountService/AcceptTerms" => {
+                    #[allow(non_camel_case_types)]
+                    struct AcceptTermsSvc<T: AccountService>(pub Arc<T>);
+                    impl<
+                        T: AccountService,
+                    > tonic::server::UnaryService<super::AcceptTermsRequest>
+                    for AcceptTermsSvc<T> {
+                        type Response = super::AcceptTermsResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::AcceptTermsRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as AccountService>::accept_terms(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let inner = inner.0;
+                        let method = AcceptTermsSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/demeter.ops.v1alpha.AccountService/GetTermsStatus" => {
+                    #[allow(non_camel_case_types)]
+                    struct GetTermsStatusSvc<T: AccountService>(pub Arc<T>);
+                    impl<
+                        T: AccountService,
+                    > tonic::server::UnaryService<super::GetTermsStatusRequest>
+                    for GetTermsStatusSvc<T> {
+                        type Response = super::GetTermsStatusResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::GetTermsStatusRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as AccountService>::get_terms_status(&inner, request)
+                                    .await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let inner = inner.0;
+                        let method = GetTermsStatusSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
