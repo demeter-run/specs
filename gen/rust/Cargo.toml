@@ -13,7 +13,7 @@ pbjson-types = "^0.7"
 prost = "^0.13"
 prost-types = "^0.13"
 serde = "^1.0"
-tonic = { version = "0.12.3", default-features = false, features = ["codegen", "prost"] }
+tonic = { version = "0.12.3", default-features = false, features = ["codegen", "prost", "transport"] }
 
 [features]
 default = []
