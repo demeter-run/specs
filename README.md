@@ -18,16 +18,19 @@ To run the project will need to have the [buf CLI](https://buf.build/docs/instal
 
 ### Required plugins
 
-Buf will require some plugins to generate the rust code. Execute the command below to install the plugins.
+Buf will require some plugins to generate the rust code. Execute the commands below to install them.
+The versions are pinned: newer releases generate different code, so `buf generate` would rewrite
+files whose protos did not change.
 
 ```sh
-cargo install \
-protobuf-codegen \
-protoc-gen-prost-crate \
-protoc-gen-tonic \
-protoc-gen-prost-serde \
-protoc-gen-prost
+cargo install --locked protoc-gen-prost --version 0.3.1
+cargo install --locked protoc-gen-prost-serde --version 0.3.0
+cargo install --locked protoc-gen-tonic --version 0.4.0
+cargo install --locked protoc-gen-prost-crate --version 0.4.1
 ```
+
+`gen/rust/Cargo.toml` is also the template the `prost-crate` plugin regenerates the crate manifest
+from, so dependency and feature changes are made there and survive `buf generate`.
 
 ### Generate code
 
