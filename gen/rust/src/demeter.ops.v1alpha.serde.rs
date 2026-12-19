@@ -97,8 +97,20 @@ impl serde::Serialize for AcceptProjectUserInviteResponse {
         S: serde::Serializer,
     {
         use serde::ser::SerializeStruct;
-        let len = 0;
-        let struct_ser = serializer.serialize_struct("demeter.ops.v1alpha.AcceptProjectUserInviteResponse", len)?;
+        let mut len = 0;
+        if !self.project_namespace.is_empty() {
+            len += 1;
+        }
+        if self.already_member {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("demeter.ops.v1alpha.AcceptProjectUserInviteResponse", len)?;
+        if !self.project_namespace.is_empty() {
+            struct_ser.serialize_field("projectNamespace", &self.project_namespace)?;
+        }
+        if self.already_member {
+            struct_ser.serialize_field("alreadyMember", &self.already_member)?;
+        }
         struct_ser.end()
     }
 }
@@ -109,10 +121,16 @@ impl<'de> serde::Deserialize<'de> for AcceptProjectUserInviteResponse {
         D: serde::Deserializer<'de>,
     {
         const FIELDS: &[&str] = &[
+            "project_namespace",
+            "projectNamespace",
+            "already_member",
+            "alreadyMember",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
+            ProjectNamespace,
+            AlreadyMember,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -133,7 +151,11 @@ impl<'de> serde::Deserialize<'de> for AcceptProjectUserInviteResponse {
                     where
                         E: serde::de::Error,
                     {
-                            Err(serde::de::Error::unknown_field(value, FIELDS))
+                        match value {
+                            "projectNamespace" | "project_namespace" => Ok(GeneratedField::ProjectNamespace),
+                            "alreadyMember" | "already_member" => Ok(GeneratedField::AlreadyMember),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
                     }
                 }
                 deserializer.deserialize_identifier(GeneratedVisitor)
@@ -151,10 +173,27 @@ impl<'de> serde::Deserialize<'de> for AcceptProjectUserInviteResponse {
                 where
                     V: serde::de::MapAccess<'de>,
             {
-                while map_.next_key::<GeneratedField>()?.is_some() {
-                    let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                let mut project_namespace__ = None;
+                let mut already_member__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::ProjectNamespace => {
+                            if project_namespace__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("projectNamespace"));
+                            }
+                            project_namespace__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::AlreadyMember => {
+                            if already_member__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("alreadyMember"));
+                            }
+                            already_member__ = Some(map_.next_value()?);
+                        }
+                    }
                 }
                 Ok(AcceptProjectUserInviteResponse {
+                    project_namespace: project_namespace__.unwrap_or_default(),
+                    already_member: already_member__.unwrap_or_default(),
                 })
             }
         }

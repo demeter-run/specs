@@ -155,7 +155,13 @@ message CreateProjectUserInviteResponse {}
 message AcceptProjectUserInviteRequest {
   string code = 1;
 }
-message AcceptProjectUserInviteResponse {}
+message AcceptProjectUserInviteResponse {
+  // Namespace of the invited project. Empty only when the project row is missing from cache.
+  string project_namespace = 1;
+  // True when the caller already belongs to the invited project (idempotent OK, nothing
+  // dispatched); false when the invite was newly accepted.
+  bool already_member = 2;
+}
 
 message ResendProjectUserInviteRequest {
   string id = 1;
