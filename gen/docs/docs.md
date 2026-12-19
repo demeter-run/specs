@@ -348,6 +348,12 @@ One acceptance of the terms of service by the caller.
 
 
 
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| project_namespace | [string](#string) |  | Namespace of the invited project. Empty only when the project row is missing from cache. |
+| already_member | [bool](#bool) |  | True when the caller already belongs to the invited project (idempotent OK, nothing dispatched); false when the invite was newly accepted. |
+
+
 
 
 
