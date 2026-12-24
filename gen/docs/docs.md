@@ -10,6 +10,8 @@
     - [GetTermsStatusResponse](#demeter-ops-v1alpha-GetTermsStatusResponse)
     - [ResendVerificationEmailRequest](#demeter-ops-v1alpha-ResendVerificationEmailRequest)
     - [ResendVerificationEmailResponse](#demeter-ops-v1alpha-ResendVerificationEmailResponse)
+    - [SignOutRequest](#demeter-ops-v1alpha-SignOutRequest)
+    - [SignOutResponse](#demeter-ops-v1alpha-SignOutResponse)
     - [TermsAcceptance](#demeter-ops-v1alpha-TermsAcceptance)
   
     - [AccountService](#demeter-ops-v1alpha-AccountService)
@@ -215,6 +217,26 @@ The caller is the user of the request&#39;s token; there is no user field.
 
 
 
+<a name="demeter-ops-v1alpha-SignOutRequest"></a>
+
+### SignOutRequest
+The caller is the user of the request&#39;s token; there is no user field.
+
+
+
+
+
+
+<a name="demeter-ops-v1alpha-SignOutResponse"></a>
+
+### SignOutResponse
+
+
+
+
+
+
+
 <a name="demeter-ops-v1alpha-TermsAcceptance"></a>
 
 ### TermsAcceptance
@@ -247,6 +269,7 @@ One acceptance of the terms of service by the caller.
 | ResendVerificationEmail | [ResendVerificationEmailRequest](#demeter-ops-v1alpha-ResendVerificationEmailRequest) | [ResendVerificationEmailResponse](#demeter-ops-v1alpha-ResendVerificationEmailResponse) | Asks for a new verification email for the signed-in user. Refusals (the status message is the bare code): PERMISSION_DENIED `user_blocked` when the user is blocked; RESOURCE_EXHAUSTED `verification_email_rate` within the resend cooldown, with `retry-after-seconds` status metadata. |
 | AcceptTerms | [AcceptTermsRequest](#demeter-ops-v1alpha-AcceptTermsRequest) | [AcceptTermsResponse](#demeter-ops-v1alpha-AcceptTermsResponse) | Records that the signed-in user accepts a terms version. Accepting a version already accepted returns the first acceptance unchanged. Refusals (the status message is the bare code): INVALID_ARGUMENT `invalid terms version` when the version is malformed, by the same rule as CreateProjectRequest.terms_version; PERMISSION_DENIED `user_blocked` when the user is blocked; PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail. |
 | GetTermsStatus | [GetTermsStatusRequest](#demeter-ops-v1alpha-GetTermsStatusRequest) | [GetTermsStatusResponse](#demeter-ops-v1alpha-GetTermsStatusResponse) | Returns the signed-in user&#39;s latest terms acceptance and sign-up time. Refusals (the status message is the bare code): PERMISSION_DENIED `user_blocked` when the user is blocked; PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail. |
+| SignOut | [SignOutRequest](#demeter-ops-v1alpha-SignOutRequest) | [SignOutResponse](#demeter-ops-v1alpha-SignOutResponse) | Ends the session of the token the request carries, so later calls with that token are refused; other tokens of the same user are not affected. Refusals (the status message is the bare code): PERMISSION_DENIED `invalid authorization token` for a token that is expired or already signed out (the caller is signed out already); PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail. |
 
  
 

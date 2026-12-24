@@ -34,6 +34,10 @@ message GetTermsStatusResponse {
   string signed_up_at = 2;
 }
 
+// The caller is the user of the request's token; there is no user field.
+message SignOutRequest {}
+message SignOutResponse {}
+
 service AccountService {
   // Asks for a new verification email for the signed-in user.
   // Refusals (the status message is the bare code):
@@ -56,4 +60,12 @@ service AccountService {
   // PERMISSION_DENIED `user_blocked` when the user is blocked;
   // PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
   rpc GetTermsStatus(GetTermsStatusRequest) returns (GetTermsStatusResponse);
+
+  // Ends the session of the token the request carries, so later calls with
+  // that token are refused; other tokens of the same user are not affected.
+  // Refusals (the status message is the bare code):
+  // PERMISSION_DENIED `invalid authorization token` for a token that is
+  // expired or already signed out (the caller is signed out already);
+  // PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+  rpc SignOut(SignOutRequest) returns (SignOutResponse);
 }

@@ -191,6 +191,40 @@ pub mod account_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        /** Ends the session of the token the request carries, so later calls with
+ that token are refused; other tokens of the same user are not affected.
+ Refusals (the status message is the bare code):
+ PERMISSION_DENIED `invalid authorization token` for a token that is
+ expired or already signed out (the caller is signed out already);
+ PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+*/
+        pub async fn sign_out(
+            &mut self,
+            request: impl tonic::IntoRequest<super::SignOutRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::SignOutResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::new(
+                        tonic::Code::Unknown,
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic::codec::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/demeter.ops.v1alpha.AccountService/SignOut",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("demeter.ops.v1alpha.AccountService", "SignOut"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated server implementations.
@@ -240,6 +274,17 @@ pub mod account_service_server {
             tonic::Response<super::GetTermsStatusResponse>,
             tonic::Status,
         >;
+        /** Ends the session of the token the request carries, so later calls with
+ that token are refused; other tokens of the same user are not affected.
+ Refusals (the status message is the bare code):
+ PERMISSION_DENIED `invalid authorization token` for a token that is
+ expired or already signed out (the caller is signed out already);
+ PERMISSION_DENIED for an API-key caller, as ResendVerificationEmail.
+*/
+        async fn sign_out(
+            &self,
+            request: tonic::Request<super::SignOutRequest>,
+        ) -> std::result::Result<tonic::Response<super::SignOutResponse>, tonic::Status>;
     }
     ///
     #[derive(Debug)]
@@ -451,6 +496,52 @@ pub mod account_service_server {
                     let fut = async move {
                         let inner = inner.0;
                         let method = GetTermsStatusSvc(inner);
+                        let codec = tonic::codec::ProstCodec::default();
+                        let mut grpc = tonic::server::Grpc::new(codec)
+                            .apply_compression_config(
+                                accept_compression_encodings,
+                                send_compression_encodings,
+                            )
+                            .apply_max_message_size_config(
+                                max_decoding_message_size,
+                                max_encoding_message_size,
+                            );
+                        let res = grpc.unary(method, req).await;
+                        Ok(res)
+                    };
+                    Box::pin(fut)
+                }
+                "/demeter.ops.v1alpha.AccountService/SignOut" => {
+                    #[allow(non_camel_case_types)]
+                    struct SignOutSvc<T: AccountService>(pub Arc<T>);
+                    impl<
+                        T: AccountService,
+                    > tonic::server::UnaryService<super::SignOutRequest>
+                    for SignOutSvc<T> {
+                        type Response = super::SignOutResponse;
+                        type Future = BoxFuture<
+                            tonic::Response<Self::Response>,
+                            tonic::Status,
+                        >;
+                        fn call(
+                            &mut self,
+                            request: tonic::Request<super::SignOutRequest>,
+                        ) -> Self::Future {
+                            let inner = Arc::clone(&self.0);
+                            let fut = async move {
+                                <T as AccountService>::sign_out(&inner, request).await
+                            };
+                            Box::pin(fut)
+                        }
+                    }
+                    let accept_compression_encodings = self.accept_compression_encodings;
+                    let send_compression_encodings = self.send_compression_encodings;
+                    let max_decoding_message_size = self.max_decoding_message_size;
+                    let max_encoding_message_size = self.max_encoding_message_size;
+                    let inner = self.inner.clone();
+                    let fut = async move {
+                        let inner = inner.0;
+                        let method = SignOutSvc(inner);
                         let codec = tonic::codec::ProstCodec::default();
                         let mut grpc = tonic::server::Grpc::new(codec)
                             .apply_compression_config(
